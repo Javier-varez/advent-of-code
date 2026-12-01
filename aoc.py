@@ -10,17 +10,17 @@ from datetime import date
 
 parser = argparse.ArgumentParser('aoc', description='helper for advent-of-code')
 
-templates = {
-    'nix': ('default.nix', '''#!/usr/bin/env nix-instantiate --strict --eval
+NIX_TEMPLATE='''#!/usr/bin/env nix-instantiate --strict --eval
 let
   pkgs = import <nixpkgs> { };
-  inputTxt = lib.readFile ./input.txt;
+  inputTxt = pkgs.lib.readFile ./input.txt;
 in
 {
   inherit inputTxt;
 }
-'''),
-    'python': ('solution.py', '''#!/usr/bin/env python
+'''
+
+PYTHON_TEMPLATE='''#!/usr/bin/env python
 
 import sys
 
@@ -32,8 +32,9 @@ else:
 
 with open(fileName) as f:
     print(f.readlines())
-'''),
-    'zig': ('main.zig', '''
+'''
+
+ZIG_TEMPLATE='''
 const std = @import("std");
 
 pub fn main() !void {
@@ -50,13 +51,20 @@ pub fn main() !void {
 
     std.debug.print("data: {s}", .{data});
 }
-'''),
-    'bash': ('solution.sh', '''#!/usr/bin/env bash
+'''
+
+BASH_TEMPLATE='''#!/usr/bin/env bash
 
 cd $(dirname "$0")
 
 # Add your solution here
-''')
+'''
+
+templates = {
+    'nix': ('default.nix', NIX_TEMPLATE),
+    'python': ('solution.py', PYTHON_TEMPLATE),
+    'zig': ('main.zig', ZIG_TEMPLATE),
+    'bash': ('solution.sh', BASH_TEMPLATE),
 }
 
 def cur_date():
