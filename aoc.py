@@ -51,6 +51,12 @@ pub fn main() !void {
     std.debug.print("data: {s}", .{data});
 }
 '''),
+    'bash': ('solution.sh', '''#!/usr/bin/env bash
+
+cd $(dirname "$0")
+
+# Add your solution here
+''')
 }
 
 def cur_date():
