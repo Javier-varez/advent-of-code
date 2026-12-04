@@ -8,12 +8,12 @@ fn handle_pat(p: &str) -> usize {
 
             let mut assignment = None;
             for v in iter {
-                match (&assignment, v) {
-                    (Some(assigned), v) if assigned != v => {
-                        return false;
-                    }
-                    _ => assignment = Some(*v),
+                if let Some(assigned) = &assignment
+                    && assigned != v
+                {
+                    return false;
                 }
+                assignment = Some(*v);
             }
             true
         });
