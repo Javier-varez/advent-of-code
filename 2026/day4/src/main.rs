@@ -27,13 +27,15 @@ fn handle_pat(p: &str) -> usize {
 }
 
 fn main() {
-    let result: usize = std::io::stdin()
+    let lines: Vec<String> = std::io::stdin()
         .lock()
         .lines()
-        .map(|pat| {
-            let pat = pat.unwrap();
-            handle_pat(pat.trim())
-        })
-        .sum();
-    println!("Part 1 {result}");
+        .map(|l| l.unwrap().trim().to_owned())
+        .collect();
+
+    let part1: usize = lines.iter().map(|pat| handle_pat(pat.trim())).sum();
+    println!("Part 1 {part1}");
+
+    let part2: usize = handle_pat(&lines.join(""));
+    println!("Part 2 {part2}");
 }
