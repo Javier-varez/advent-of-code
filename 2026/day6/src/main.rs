@@ -127,14 +127,7 @@ fn part2(world: &HashMap<usize, HashSet<usize>>) -> (usize, usize) {
     let [s, x, y, o] = sorted_corners(world);
     let size = distance(s, x, world);
 
-    let mut coords: HashMap<usize, (usize, usize)> = HashMap::new();
-    coords.insert(s, (0, 0));
-    coords.insert(x, (size, 0));
-    coords.insert(y, (0, size));
-    coords.insert(o, (size, size));
-
     let mut check = vec![vec![None; size + 1]; size + 1];
-
     for c in world.keys() {
         let d_to_s = distance(s, *c, world);
         let d_to_y = distance(y, *c, world);
@@ -142,14 +135,17 @@ fn part2(world: &HashMap<usize, HashSet<usize>>) -> (usize, usize) {
         let x = (d_to_s + d_to_y - size) / 2;
         let y = (d_to_s + size - d_to_y) / 2;
 
-        coords.insert(*c, (x, y));
-
         assert!(check[x][y].is_none());
         check[x][y] = Some(*c);
     }
 
-    let (x1, y1) = coords[&1];
-    let (x2, y2) = coords[&2];
+    let map = check
+        .into_iter()
+        .map(|c| c.into_iter().map(|v| v.unwrap()).collect::<Vec<usize>>())
+        .collect::<Vec<Vec<usize>>>();
+
+    let (x1, y1) = coord_for_id(1, &map);
+    let (x2, y2) = coord_for_id(2, &map);
 
     let (x1, y1) = (x1 as isize, y1 as isize);
     let (x2, y2) = (x2 as isize, y2 as isize);
@@ -167,11 +163,6 @@ fn part2(world: &HashMap<usize, HashSet<usize>>) -> (usize, usize) {
     };
 
     dbg!((needs_transpose, ix, iy));
-
-    let map = check
-        .into_iter()
-        .map(|c| c.into_iter().map(|v| v.unwrap()).collect::<Vec<usize>>())
-        .collect::<Vec<Vec<usize>>>();
 
     let map = if needs_transpose { transpose(map) } else { map };
     let map = if ix { invert_x(map) } else { map };
