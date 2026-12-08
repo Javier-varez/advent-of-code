@@ -124,7 +124,7 @@ fn coord_for_id(exp_id: usize, map: &[Vec<usize>]) -> (usize, usize) {
 }
 
 fn part2(world: &HashMap<usize, HashSet<usize>>) -> (usize, usize) {
-    let [s, x, y, o] = sorted_corners(world);
+    let [s, x, y, _] = sorted_corners(world);
     let size = distance(s, x, world);
 
     let mut check = vec![vec![None; size + 1]; size + 1];
