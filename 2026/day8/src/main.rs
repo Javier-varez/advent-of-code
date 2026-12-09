@@ -36,6 +36,31 @@ impl PasswdParams {
 
         result
     }
+
+    fn solve_pos(&self, pos: usize) -> char {
+        if pos <= self.seed.len() {
+            return self.seed.chars().nth(pos - 1).unwrap();
+        }
+
+        let mut n = self.seed.len();
+        for i in 1usize.. {
+            if (n + i) >= pos {
+                let offset_in_blk = pos - 1 - n;
+                let original_char_pos = i + i - 1 - offset_in_blk;
+                return self.solve_pos(original_char_pos);
+            }
+            n += i;
+        }
+
+        unreachable!()
+    }
+
+    fn fast_generate(&self, start_offset: usize) -> String {
+        let result: String = ((start_offset + self.start)..(start_offset + self.start + self.len))
+            .map(|p| self.solve_pos(p))
+            .collect();
+        result
+    }
 }
 
 fn main() {
@@ -43,5 +68,8 @@ fn main() {
     let params = parse(&input);
     println!("params {params:?}");
     let passwd = params.generate();
+    println!("passwd {passwd:?}");
+
+    let passwd = params.fast_generate(100000000000000);
     println!("passwd {passwd:?}");
 }
