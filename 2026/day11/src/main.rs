@@ -25,6 +25,21 @@ struct Instruction {
     condition: Option<Condition>,
 }
 
+impl Instruction {
+    fn execute(&self, acc: isize) -> isize {
+        if let Some(cond) = self.condition
+            && !cond.validate(acc)
+        {
+            return acc;
+        }
+
+        match self.operation {
+            Operation::Add(v) => acc + v,
+            Operation::Sub(v) => v - acc,
+        }
+    }
+}
+
 fn parse_instruction(mut line: &str) -> Instruction {
     let mut condition = None;
     if let Some((insn, cond)) = line.split_once(" if acc ") {
@@ -52,44 +67,16 @@ fn parse_instruction(mut line: &str) -> Instruction {
     }
 }
 
-struct Vm {
-    acc: isize,
-}
-
-impl Vm {
-    fn new(acc: isize) -> Self {
-        Self { acc }
-    }
-
-    fn execute(&mut self, insn: &Instruction) {
-        if let Some(cond) = insn.condition
-            && !cond.validate(self.acc)
-        {
-            return;
-        }
-
-        self.acc = match insn.operation {
-            Operation::Add(v) => self.acc + v,
-            Operation::Sub(v) => v - self.acc,
-        };
-    }
-
-    fn exec_all(&mut self, insns: &[Instruction]) {
-        for insn in insns {
-            self.execute(insn);
-        }
-    }
-}
-
 fn main() {
     let insns: Vec<Instruction> = std::io::stdin()
         .lines()
         .map(|l| parse_instruction(&l.unwrap()))
         .collect();
 
-    let mut vm = Vm::new(2026);
-    vm.exec_all(&insns);
-    let acc = vm.acc;
+    let mut acc = 2026isize;
+    for insn in insns {
+        acc = insn.execute(acc);
+    }
 
     println!("{acc}");
 }
